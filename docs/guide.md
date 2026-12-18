@@ -167,7 +167,7 @@ Burndown and burnup for the current sprint (the burnup shows scope added mid-spr
 
 ## Get started
 
-1. Download `Headroom.html` from the [latest release](https://github.com/skinger17/headroom/releases/latest) and open it in Chrome or Edge. Firefox and Safari work too, without shared files.
+1. Download `Headroom.html` from the [latest release](https://github.com/sameerkinger/headroom/releases/latest) and open it in Chrome or Edge. Firefox and Safari work too, without shared files.
 2. Headroom asks where your team's data should live:
    - **Just me, on this computer:** data stays in this browser.
    - **Start a shared file for my team:** Headroom creates `headroom-team.json` in a folder you pick. Use a OneDrive folder, or a SharePoint library synced to your computer (open the library, click Sync or Add shortcut to My files).
@@ -297,7 +297,7 @@ One gap is outside Headroom's control. In Chrome and Edge, every page opened fro
 Your data is never stored inside `Headroom.html`. It lives in your browser's storage, or in the shared file if your team uses one. To update:
 
 1. Download the new `Headroom.html` from the latest release (Settings → About has a link). Versions before 2.1.1 were called `index.html`; you can delete the old file once the new one opens with your data.
-2. Put it where the old one was, replacing it, and open it in the same browser. If you use the online copy at skinger17.github.io/headroom, just reload the page.
+2. Put it where the old one was, replacing it, and open it in the same browser. If you use the online copy at sameerkinger.github.io/headroom, just reload the page.
 
 Headroom notices the new version, shows what changed, and keeps a copy of your data from before the update under Settings → About, where you can download it. Older data formats are converted on first open.
 
