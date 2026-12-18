@@ -2,7 +2,7 @@
 
 What changed in each release of Headroom. The same notes show inside the app after an update.
 This file is written by `tools/build.py` from `src/js/01-core.js`; edit the notes there.
-Downloads and checksums are on the [releases page](https://github.com/skinger17/headroom/releases).
+Downloads and checksums are on the [releases page](https://github.com/sameerkinger/headroom/releases).
 
 ## 2.20.5
 

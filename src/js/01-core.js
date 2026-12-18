@@ -88,7 +88,7 @@ const vNum=v=>String(v||"0").split(".").map(Number).reduce((a,n)=>a*1000+(n||0),
 let NEWER=0, UPDATED=null;
 const KEY = "headroom.v1";
 /* the one official source: releases, release notes and feedback. Opening these links is the only time Headroom points outside itself */
-const REPO = "https://github.com/skinger17/headroom";
+const REPO = "https://github.com/sameerkinger/headroom";
 function feedbackUrl(){return REPO+"/issues/new?title="+encodeURIComponent("Feedback on Headroom "+VERSION)+"&body="+encodeURIComponent("Version: "+VERSION+"\n\nWhat I was trying to do:\n\nWhat happened:\n\nWhat would make it better:\n\n(Please don't paste real names, leave or exports.)");}
 const TABS = [["lead","Leadership"],["dash","Dashboard"],["me","My sprint"],["team","Team and leave"],["stories","Stories"],["trends","Trends"],["settings","Settings"],["help","Help"]];
 /* availability only: where someone works, or why they are out, is not recorded */

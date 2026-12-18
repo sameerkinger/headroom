@@ -6,8 +6,8 @@ type: software
 authors:
   - family-names: "Kinger"
     given-names: "Sameer"
-repository-code: "https://github.com/skinger17/headroom"
-url: "https://skinger17.github.io/headroom/Headroom.html"
+repository-code: "https://github.com/sameerkinger/headroom"
+url: "https://sameerkinger.github.io/headroom/Headroom.html"
 license: MIT
 version: "2.20.5"
 date-released: "2026-12-08"

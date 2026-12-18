@@ -1,6 +1,6 @@
 name: attest release
 # Proves that the Headroom.html attached to a release was built from this repository's source at that tag.
-# Check a download with: gh attestation verify Headroom.html --repo skinger17/headroom
+# Check a download with: gh attestation verify Headroom.html --repo sameerkinger/headroom
 on:
   release:
     types: [published]
