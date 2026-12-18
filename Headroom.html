@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i+Dabuy62ky/pB3nLfn5uO6tLF97kRG/Ax56HU2+hpY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gd2cCCXiKffMZROPzQ0QLQeMR6bJoJx0yQVl45+Bvzc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%236367FF%22/%3E%3Crect x=%228%22 y=%228.5%22 width=%224%22 height=%2216%22 rx=%221.6%22 fill=%22%23fff%22/%3E%3Crect x=%2220%22 y=%228.5%22 width=%224%22 height=%2216%22 rx=%221.6%22 fill=%22%23fff%22/%3E%3Cpath d=%22M12 19l4-4.2 4 4.2%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2216%22 cy=%229%22 r=%221.6%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <meta name="description" content="Headroom: see your Scrum team's real capacity, who is overloaded, who has spare time, and how the sprint is trending. One file, works offline, your data stays in your browser.">
@@ -304,7 +304,7 @@ const vNum=v=>String(v||"0").split(".").map(Number).reduce((a,n)=>a*1000+(n||0),
 let NEWER=0, UPDATED=null;
 const KEY = "headroom.v1";
 /* the one official source: releases, release notes and feedback. Opening these links is the only time Headroom points outside itself */
-const REPO = "https://github.com/skinger17/headroom";
+const REPO = "https://github.com/sameerkinger/headroom";
 function feedbackUrl(){return REPO+"/issues/new?title="+encodeURIComponent("Feedback on Headroom "+VERSION)+"&body="+encodeURIComponent("Version: "+VERSION+"\n\nWhat I was trying to do:\n\nWhat happened:\n\nWhat would make it better:\n\n(Please don't paste real names, leave or exports.)");}
 const TABS = [["lead","Leadership"],["dash","Dashboard"],["me","My sprint"],["team","Team and leave"],["stories","Stories"],["trends","Trends"],["settings","Settings"],["help","Help"]];
 /* availability only: where someone works, or why they are out, is not recorded */
