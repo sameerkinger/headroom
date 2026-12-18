@@ -323,10 +323,10 @@ function startDraft(txt){const t=parseTable(txt);if(!t){msg={err:"Couldn't find 
  if(map.sprint>=0){const sp=sprint(),vals=[...new Set(t.rows.map(r=>(r[map.sprint]||"").trim()))].filter(Boolean);if(vals.length>1&&!importDraft.split){const hit=vals.find(v=>sprintMatch(v,sp.name));if(hit)importDraft.sprintVal=hit;}}
  render();}
 document.addEventListener("change",e=>{const el=e.target,a=el.dataset.act;
- if(ro()&&!["teamSel","sprintSel"].includes(el.id)&&!["setMe","myName","outlook","allTeamF"].includes(a)&&!(tab==="lead"&&S.teams.some(t=>t.id===el.dataset.team))&&!["settings","help"].includes(tab)&&el.id!=="helpQ"){msg={err:"View only. "+ownerAsk()+" to change this."};render();return;}
+ if(ro()&&!["teamSel","sprintSel"].includes(el.id)&&!["setMe","myName","outlook","allTeamF","allStateF"].includes(a)&&!(tab==="lead"&&S.teams.some(t=>t.id===el.dataset.team))&&!["settings","help"].includes(tab)&&el.id!=="helpQ"){msg={err:"View only. "+ownerAsk()+" to change this."};render();return;}
  if(a==="retention"){const v=Number(el.value);if(![0,6,12,24].includes(v))return;if(v&&!confirm("Remove day-by-day availability from finished sprints older than "+v+" months? Only each person's totals are kept. This can't be undone."))return rerender();S.settings.retention=v;applyRetention(S);logChange("Set availability detail to be kept for "+(v?v+" months":"as long as the sprint exists"));save();rerender();return;}
  if(a==="bkPromise"){const T=activeT(),x=blockersFor(T).find(y=>y.id===el.dataset.id&&y.kind==="outside");if(!x)return;x.promised=isoOr(el.value,"");logChange("Promised date set for: "+x.text);save();rerender();return;}
- if(a==="allTeamF"){try{localStorage.setItem(KEY+".allTeamF",el.value);}catch(e){}render();return;}
+ if(a==="allTeamF"||a==="allStateF"){try{localStorage.setItem(KEY+"."+a,el.value);}catch(e){}render();return;}
  if(a==="outlook"){const v=Number(el.value);if([1,2,3].includes(v)){try{localStorage.setItem(KEY+".outlook",String(v));}catch(e){}}render();return;}
  if(a==="splitMode"&&importDraft){importDraft.split=el.value==="split"&&canSplit();if(importDraft.split)importDraft.sprintVal="";try{localStorage.setItem(KEY+".split",importDraft.split?"1":"0");}catch(e){}render();return;}
  if(a==="splitTeam"&&importDraft){importDraft.off=importDraft.off||Object.create(null);importDraft.off[el.dataset.id]=!el.checked;render();return;}

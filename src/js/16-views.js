@@ -87,7 +87,7 @@ if(noCap()){const v=velocity();h+=`<div class="grid metrics">
   <div class="metric"><div class="l">Over capacity</div><div class="v" style="color:${over.length?"var(--bad)":"inherit"}">${over.length} ${over.length===1?"person":"people"}</div><div class="s">open work vs. time ${leftTxt}</div></div>
   <div class="metric"><div class="l">Spare bandwidth</div><div class="v" style="color:var(--ok)">${fmt(spare)} pts</div><div class="s">${leftTxt}</div></div></div>`;}
  if(!noCap()&&ratio!=null&&allPts>capT*Math.min(1,ratio)+0.5)h+=`<div class="err">The plan is ${fmt(allPts-capT*Math.min(1,ratio))} pts above the safe commit. Based on recent sprints, expect some of it to carry over.</div>`;
- h+=viewPodCard(sp);
+ h+=viewPodCard(sp);h+=viewStateCard(sp);
  /* the full tiles on Today and Capacity; one quiet line of the same numbers on the other views */
  if(sub.dash!=="today"&&sub.dash!=="cap")h=h.slice(0,h0)+(noCap()?`<p class="statline">Planned <b>${fmt(allPts)}</b> · Done <b>${fmt(dn)}</b> pts · Capacity planning off</p>`:`<p class="statline">Capacity <b>${fmt(capT)}</b> · Planned <b>${fmt(allPts)}</b> · Done <b>${fmt(dn)}</b> pts · Over capacity <b${over.length?' style="color:var(--bad)"':""}>${over.length}</b> · Spare <b>${fmt(spare)}</b> pts</p>`);
  const nF=flagsOf(sp).length,scx=sp.committed?scope(sp):null;

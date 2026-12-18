@@ -6,7 +6,7 @@
 function combinedOn(){if(liveTeams().length<2){try{if(localStorage.getItem(KEY+".all")==="1")localStorage.setItem(KEY+".all","0");}catch(e){}return false;}try{return localStorage.getItem(KEY+".all")==="1";}catch(e){return false;}}
 function setCombined(v){try{localStorage.setItem(KEY+".all",v?"1":"0");}catch(e){}}
 /* the tabs that only make sense for one team */
-function combinedTeamOnly(t){return ["team","sprint","me","trends","settings","wizard"].includes(t);}
+function combinedTeamOnly(t){return ["team","sprint","me","settings","wizard"].includes(t);}
 /* say/do across teams, weighted by points: committed work finished over the last three finished sprints of each team */
 function combinedSayDo(R){let c=0,d=0;R.forEach(r=>{if(!r.sp)return;withTeam(r.T,()=>history(r.sp,3).forEach(x=>{const k=committedPts(x),v=sayDo(x);if(k&&v!=null){c+=k;d+=v*k;}}));});return c?d/c:null;}
 /* teams on the same sprint dates share one burndown */
@@ -48,6 +48,7 @@ function viewCombined(){const R=liveTeams().map(T=>teamStats(T)),W=R.filter(r=>r
   ${R.map(r=>`<tr><td><button class="small" data-act="pickTeam" data-id="${esc(r.T.id)}">${esc(r.T.name)}</button></td><td>${r.sp?esc(r.sp.name):"–"}</td><td>${chip(r)}</td><td>${withTeam(r.T,()=>activeTeam().length)}</td>
    <td>${r.noCap?'<span class="muted">off</span>':r.sp?fmt(Math.round(r.cap))+" pts":"–"}</td><td>${r.sp?fmt(r.committed):"–"}</td><td>${r.sp?fmt(r.planned):"–"}</td><td>${r.sp?`${fmt(r.done)} <span class="muted small-t">${r.planned?Math.round(r.done/r.planned*100):0}%</span>`:"–"}</td><td>${pctTxt(r.sayDo)}</td><td>${r.blockers||"–"}</td></tr>`).join("")}
   <tr><th scope="row">All teams</th><td></td><td></td><td><b>${people}</b></td><td><b>${capR.length?fmt(Math.round(cap))+" pts":"–"}</b></td><td><b>${fmt(committed)}</b></td><td><b>${fmt(planned)}</b></td><td><b>${fmt(done)}</b></td><td><b>${pctTxt(sd)}</b></td><td><b>${blk||"–"}</b></td></tr></tbody></table></div><p class="muted small-t" style="margin-bottom:0">A team's say/do is its average over its last 3 sprints; the All teams figure adds up points, so bigger teams count for more.</p></div>`;
+ h+=viewStatesCombined(W);
  const P=combinedPods(W);
  if(P.length)h+=`<div class="card"><h2>PODs across teams</h2><div class="scroll"><table><thead><tr><th scope="col">POD</th><th scope="col">Teams</th><th scope="col">People</th><th scope="col">Capacity</th><th scope="col">Committed</th><th scope="col">Planned</th><th scope="col">Done</th><th scope="col">Blocked</th></tr></thead><tbody>
   ${P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td class="small-t">${esc(p.teams.join(", "))}</td><td>${p.people}</td><td>${p.capOn?fmt(Math.round(p.cap))+" pts":"–"}</td><td>${fmt(p.committed)}</td><td>${fmt(p.planned)}</td><td>${fmt(p.done)} <span class="muted small-t">${p.planned?Math.round(p.done/p.planned*100):0}%</span></td><td>${p.blocked||"–"}</td></tr>`).join("")}</tbody></table></div>
@@ -56,15 +57,18 @@ function viewCombined(){const R=liveTeams().map(T=>teamStats(T)),W=R.filter(r=>r
  h+=`<div class="card"><h2>Needs attention</h2>${A.length?`<div class="scroll"><table><thead><tr><th scope="col">Team</th><th scope="col">What</th><th scope="col">Story</th><th scope="col">Pts</th></tr></thead><tbody>${A.slice(0,25).map(a=>`<tr><td>${esc(a.T.name)}</td><td>${esc(a.k)}</td><td><b>${esc(a.s.id)}</b> ${esc(a.s.title||"")}</td><td>${fmt(a.s.points||0)}</td></tr>`).join("")}</tbody></table></div>${A.length>25?`<p class="muted small-t">and ${A.length-25} more. Open the team to see them all.</p>`:""}`:`<p class="muted" style="margin:0">Nothing blocked, added without approval or taken out without a reason.</p>`}</div>`;
  return h;}
 /* a team-only tab while All teams is picked */
-function viewCombinedPick(){return `<div class="card empty"><h2>Pick a team</h2><p>This page shows one team at a time. All teams combined is on the Dashboard; Leadership compares teams side by side.</p>
+function viewCombinedPick(){return `<div class="card empty"><h2>Pick a team</h2><p>This page shows one team at a time. All teams combined is on the Dashboard, Stories and Trends; Leadership compares teams side by side.</p>
  <div class="row" style="justify-content:center;flex-wrap:wrap">${liveTeams().map(T=>`<button data-act="pickTeam" data-id="${esc(T.id)}">${esc(T.name)}</button>`).join("")}</div></div>`;}
 /* Stories with All teams picked: every team's current sprint in one list, with its team and POD */
-function viewAllStories(){const rows=[];let TF="";try{TF=localStorage.getItem(KEY+".allTeamF")||"";}catch(e){}
+function viewAllStories(){const rows=[];let TF="",SF="";try{TF=localStorage.getItem(KEY+".allTeamF")||"";SF=localStorage.getItem(KEY+".allStateF")||"";}catch(e){}
+ const states=mergeStateRows(liveTeams().map(T=>withTeam(T,()=>{const sp=liveSprint();return sp&&(!TF||TF===T.id)?stateRows(liveStories(sp)):[];})));
+ if(SF&&!states.some(r=>stateKey(r.label)===SF))SF="";
  liveTeams().forEach(T=>{const sp=withTeam(T,()=>liveSprint());if(!sp)return;if(TF&&TF!==T.id)return;withTeam(T,()=>liveStories(sp).forEach(s=>{const m=member(s.pid),pd=storyPod(s,T);
-  rows.push({T,sp,s,owner:m?m.name:s.assignee||"",pod:pd?pd.name:"",added:!!(sp.committed&&!sp.committed.includes(s.id)),st:stState(s)});}));});
+  if(SF&&stateKey(s.state)!==SF)return;rows.push({T,sp,s,owner:m?m.name:s.assignee||"",pod:pd?pd.name:"",added:!!(sp.committed&&!sp.committed.includes(s.id)),st:stState(s)});}));});
  const ts=liveTeams();
  let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Stories in every team <span class="muted small-t">(${rows.length})</span></h2>
-  <label>Team <select data-act="allTeamF"><option value="">All teams</option>${ts.map(T=>`<option value="${esc(T.id)}" ${TF===T.id?"selected":""}>${esc(T.name)}</option>`).join("")}</select></label></div>`;
+  <div class="row"><label>Team <select data-act="allTeamF"><option value="">All teams</option>${ts.map(T=>`<option value="${esc(T.id)}" ${TF===T.id?"selected":""}>${esc(T.name)}</option>`).join("")}</select></label>
+  <label>State <select data-act="allStateF"><option value="">All states</option>${states.map(r=>`<option value="${esc(stateKey(r.label))}" ${SF===stateKey(r.label)?"selected":""}>${esc(r.label)} (${r.n})</option>`).join("")}</select></label></div></div>${states.length?stateBar(states):""}`;
  if(!rows.length)return h+`<p class="muted" style="margin:8px 0 0">No stories yet. Paste the export above.</p></div>`;
  h+=`<div class="scroll"><table><thead><tr><th scope="col">Team</th><th scope="col">ID</th><th scope="col">Title</th><th scope="col">Owner</th><th scope="col">POD</th><th scope="col">Points</th><th scope="col">State</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(r.T.name)}</td><td>${esc(r.s.id)}</td><td>${esc(r.s.title)}${r.added?' <span class="chip c-warn" style="margin:0">added mid-sprint</span>':""}</td><td>${esc(r.owner||"–")}</td><td>${esc(r.pod||"–")}</td><td>${fmt(r.s.points)}</td><td>${esc(r.s.state)}${r.st==="done"?' <span class="chip c-ok" style="margin:0">done</span>':""}</td></tr>`).join("")}</tbody></table></div>

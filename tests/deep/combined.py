@@ -77,6 +77,30 @@ async def main():
         # a team on an upcoming sprint is named, not silently added as running
         await pg.evaluate("""(()=>{const B=S.teams[1],d=new Date(),f=n=>{const x=new Date(d);x.setDate(d.getDate()+n);return iso(x);};B.sprints[0].start=f(20);B.sprints[0].end=f(33);setCombined(true);tab='dash';save();render();})()""")
         check("teams not running today are named", "Not running today" in await pg.inner_text("#main") and "starts" in await pg.inner_text("#main"))
+        # Trends with All teams picked; stories by state
+        await pg.evaluate("S.teams.forEach(T=>T.archived=false);setCombined(true);tab='trends';render()")
+        tb = await pg.inner_text("#main")
+        check("Trends has a combined view", "Trends, all teams" in tb and "Velocity by team" in tb and "Per program sprint" in tb and await pg.locator("#main h2:has-text('Pick a team')").count() == 0, tb[:300])
+        await pg.evaluate("tab='dash';render()")
+        db = await pg.inner_text("#main")
+        check("combined Dashboard counts stories by state per team", "By state, all teams" in db and "Work in progress" in db, db[-1200:])
+        await pg.evaluate("tab='stories';render()")
+        await pg.select_option("select[data-act=allStateF]", label="Complete (2)")
+        check("Stories filters by state", "Stories in every team (2)" in await pg.inner_text("#main"))
+        await pg.select_option("select[data-act=allStateF]", "")
+        names = ['Ready for testing','Awaiting Release','Draft','Closed Complete','Awaiting approval','Released','Not Done','Closed Incomplete','Dev Complete','Testing Done','Ready for Development','Reopened','Under evaluation','Inactive','Unplanned','On Hold - Awaiting Info']
+        st = await pg.evaluate("n=>n.map(stateRank)", names)
+        check("states sort in workflow order", st == [4, 5, 0, 6, 2.5, 6, 2, 7, 3, 5, 1, 2, 0, 3.5, 3.5, 2.5], str(list(zip(names, st))))
+        # a saved state filter that no longer matches shows every story
+        await pg.evaluate("localStorage.setItem(KEY+'.allStateF','gone');tab='stories';render()")
+        check("an old state filter is dropped", "Stories in every team (0)" not in await pg.inner_text("#main"))
+        await pg.evaluate("localStorage.removeItem(KEY+'.allStateF')")
+        # sprints a day apart are one program sprint; each team counts once
+        g = await pg.evaluate("""()=>{const T=S.teams[1],sp=T.sprints[T.sprints.length-1],o=sp.start;const d=new Date(o+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);sp.start=d.toISOString().slice(0,10);
+          const G=programSprints(),r=G.map(g=>g.per.length);sp.start=o;return {r,teams:liveTeams().length,n:G.length,G2:programSprints().length};}""")
+        check("sprints a day apart group together", g["n"] == g["G2"] and all(x <= g["teams"] for x in g["r"]), str(g))
+        await pg.evaluate("setCombined(false);S.active=S.teams[0].id;tab='dash';sub.dash='today';render()")
+        check("a team's Dashboard shows By state", "By state" in await pg.inner_text("#main"))
         check("no page errors", not errors, "; ".join(errors[:3]))
         await b.close()
     print(f"{sum(R)} of {len(R)} passed"); sys.exit(0 if all(R) else 1)

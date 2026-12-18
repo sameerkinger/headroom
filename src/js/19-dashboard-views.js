@@ -258,21 +258,25 @@ function viewTrends(){let h=banner();const sps=S.sprints.filter(s=>(s.stories||[
  const v=fin.map(x=>x.d),vAvg=avg(fin,x=>x.d),sd=v.length>1?Math.sqrt(sum(v,x=>(x-vAvg)**2)/(v.length-1)):null;
  const tile=(l,val,sub,bad)=>`<div class="metric"><div class="l">${l}</div><div class="v" ${bad?'style="color:var(--bad)"':""}>${val}</div><div class="s">${sub}</div></div>`;
  const sdAvg=avg(fin.filter(x=>x.sd!=null),x=>x.sd),spAvg=avg(fin,x=>x.spill.rate),scAvg=avg(data,x=>x.sc.pct),unAvg=avg(data,x=>x.sc.unPts);
- h+=`<p class="muted small-t">Last ${data.length} sprint${data.length>1?"s":""} with stories (${fin.length} finished). Averages use finished sprints unless marked otherwise.</p><div class="grid metrics">
+ h+=`<p class="muted small-t">Last ${data.length} sprint${data.length>1?"s":""} with stories (${fin.length} finished). Averages use finished sprints unless marked otherwise.</p><div class="grid metrics k4">
   ${tile("Velocity",vAvg==null?"–":fmt(vAvg)+" pts",sd==null?"points done per sprint":"± "+fmt(sd)+" between sprints")}
   ${tile("Next sprint forecast",vAvg==null?"–":fmt(Math.max(0,vAvg-(sd||0)))+"–"+fmt(vAvg+(sd||0))+" pts","velocity ± one standard deviation")}
   ${tile("Say/do ratio",pctTxt(sdAvg),"committed points that got done",tSayDo(sdAvg)==="bad")}
   ${tile("Spillover rate",pctTxt(spAvg),"planned points left open at sprint end",tSpill(spAvg)==="bad")}
   ${tile("Scope added",pctTxt(scAvg),"of commitment, added mid-sprint (all sprints)",scAvg!=null&&scAvg>0.1)}
   ${tile("Unapproved additions",unAvg==null?"–":fmt(unAvg)+" pts","per sprint, no approval recorded (all sprints)",unAvg>0)}
-  ${tile("Focus factor",pctTxt(avg(fin,x=>x.focus)),"points done × "+hpp+" h ÷ capacity hours")}
-  ${tile("Sprint goals met",(()=>{const g=goalStats(data.map(x=>x.sp));return g.n?g.met+" of "+g.n:"–";})(),"recorded at sprint review")}
-  ${tile("Time off",fmt(avg(data,x=>x.off)||0)+" h","focus hours off per sprint (all sprints)")}</div>`;
+  ${tile("Focus factor",pctTxt(avg(fin,x=>x.focus)),"points done × "+hpp+" h ÷ capacity hours · "+fmt(avg(data,x=>x.off)||0)+" h of leave a sprint")}
+  ${tile("Sprint goals met",(()=>{const g=goalStats(data.map(x=>x.sp));return g.n?g.met+" of "+g.n:"–";})(),"recorded at sprint review")}</div>`;
  const P={};P.overview=`<div class="grid two"><div class="card"><h2>Velocity: committed vs. done</h2>${barChart([{name:"Capacity",vals:data.map(x=>x.cap),color:"var(--line)"},{name:"Committed",vals:data.map(x=>x.c),color:"var(--pri)"},{name:"Done",vals:data.map(x=>x.d),color:"var(--ok-fill)"}],data.map(x=>x.sp.name),{label:"Velocity chart"})}</div>
   <div class="card"><h2>Predictability</h2>${lineChart([{name:"Say/do %",pts:data.map(x=>x.sd==null||!x.fin?null:Math.round(x.sd*100)),color:"var(--pri)"},{name:"Spillover %",pts:data.map(x=>x.spill?Math.round(x.spill.rate*100):null),color:"var(--bad-fill)"},{name:"Planned as % of capacity",pts:data.map(x=>x.cap?Math.round(x.all/x.cap*100):null),color:"var(--sec)"}],data.map(x=>x.sp.name),{label:"Predictability chart"})}
   <p class="muted small-t" style="margin-bottom:0">Plans well above 100% of capacity with falling say/do mean the team is over-committing.</p></div>
-  </div>`;P.sources=`<div class="card"><h2>Scope change per sprint</h2>${barChart([{name:"Added, approved",vals:data.map(x=>x.sc.aPts-x.sc.unPts),color:"var(--pri)"},{name:"Added, no approval",vals:data.map(x=>x.sc.unPts),color:"var(--bad-fill)"},{name:"Removed",vals:data.map(x=>x.sc.remPts),color:"var(--sec)"}],data.map(x=>x.sp.name),{label:"Scope change chart"})}</div>`;
- P.spill=`<div class="card"><h2>Spillover per sprint</h2>${barChart([{name:"Points left open",vals:data.map(x=>x.spill?x.spill.pts:0),color:"var(--bad-fill)"}],data.map(x=>x.sp.name),{label:"Spillover chart"})}</div>`;
+  </div>`;P.sources=`<div class="grid two"><div class="card"><h2>Scope change per sprint</h2>${barChart([{name:"Added, approved",vals:data.map(x=>x.sc.aPts-x.sc.unPts),color:"var(--pri)"},{name:"Added, no approval",vals:data.map(x=>x.sc.unPts),color:"var(--bad-fill)"},{name:"Removed",vals:data.map(x=>x.sc.remPts),color:"var(--sec)"}],data.map(x=>x.sp.name),{label:"Scope change chart"})}</div>
+  <div class="card"><h2>In points</h2><div class="scroll"><table><thead><tr><th scope="col">Sprint</th><th scope="col">Committed</th><th scope="col">Added</th><th scope="col">No approval</th><th scope="col">Removed</th><th scope="col">Added, % of commitment</th></tr></thead><tbody>
+  ${data.slice().reverse().map(x=>`<tr><td>${esc(x.sp.name)}</td><td>${fmt(x.c)}</td><td>${fmt(x.sc.aPts)}</td><td>${x.sc.unPts?`<span style="color:var(--bad)">${fmt(x.sc.unPts)}</span>`:"0"}</td><td>${fmt(x.sc.remPts)}</td><td>${pctTxt(x.sc.pct)}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+ P.spill=`<div class="grid two"><div class="card"><h2>Spillover per sprint</h2>${barChart([{name:"Points left open",vals:data.map(x=>x.spill?x.spill.pts:0),color:"var(--bad-fill)"}],data.map(x=>x.sp.name),{label:"Spillover chart"})}</div>
+  <div class="card"><h2>In points</h2><div class="scroll"><table><thead><tr><th scope="col">Sprint</th><th scope="col">Planned</th><th scope="col">Done</th><th scope="col">Left open</th><th scope="col">Spillover rate</th></tr></thead><tbody>
+  ${data.slice().reverse().map(x=>`<tr><td>${esc(x.sp.name)}${x.fin?"":' <span class="muted small-t">running</span>'}</td><td>${fmt(x.all)}</td><td>${fmt(x.d)}</td><td>${x.fin&&x.spill?fmt(x.spill.pts):"–"}</td><td>${x.fin&&x.spill?pctTxt(x.spill.rate):"–"}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted small-t" style="margin-bottom:0">Spillover counts once a sprint has ended.</p></div></div>`;
  /* who adds work mid-sprint */
  const by=Object.create(null);data.forEach(x=>x.sc.a.forEach(st=>{const k=st.openedBy||"(not in export)";const r=by[k]=by[k]||{n:0,pts:0,ok:0,no:0,none:0,sprints:new Set()};const ap=appr(x.sp,st.id).status;
   r.n++;r.pts+=st.points;r.sprints.add(x.sp.name);if(ap==="approved")r.ok+=st.points;else if(ap==="rejected")r.no+=st.points;else r.none+=st.points;}));
@@ -388,8 +392,8 @@ function render(){if(PODONE&&!(tab==="dash"&&sub.dash==="po"))PODONE=null;if(PEN
  if((sub.dash==="standup"&&!on("standup"))||(sub.dash==="unplanned"&&!on("unplanned")))sub.dash="today";
  if(sub.dash==="scope")sub.dash="po";
  if(["deps","epics","companies"].includes(sub.lead)&&!on(sub.lead))sub.lead="overview";
- const all=!first&&combinedOn()&&(tab==="dash"||combinedTeamOnly(tab));
- const v=all?(tab==="dash"?viewCombined:viewCombinedPick):first?viewSetup:{wizard:viewWizard,help:viewHelp,lead:viewLead,me:viewMe,dash:viewDash,team:viewTeam,stories:viewStories,trends:viewTrends,settings:viewSettings,sprint:viewSprintForm}[tab]||viewDash;const viewing=!all&&ro()&&!["settings","help","lead","wizard"].includes(tab)&&!first,ws=S.settings,ve=viewing?extOf(activeT()):null;
+ const all=!first&&combinedOn()&&(tab==="dash"||tab==="trends"||combinedTeamOnly(tab));
+ const v=all?(tab==="dash"?viewCombined:tab==="trends"?viewCombinedTrends:viewCombinedPick):first?viewSetup:{wizard:viewWizard,help:viewHelp,lead:viewLead,me:viewMe,dash:viewDash,team:viewTeam,stories:viewStories,trends:viewTrends,settings:viewSettings,sprint:viewSprintForm}[tab]||viewDash;const viewing=!all&&ro()&&!["settings","help","lead","wizard"].includes(tab)&&!first,ws=S.settings,ve=viewing?extOf(activeT()):null;
  if(ve&&ve.settings)S.settings=Object.assign({},ve.settings,{palette:ws.palette,privacy:ws.privacy});
  let html;try{html=v();}finally{S.settings=ws;}
  const pv=ve&&ve.settings&&ve.settings.privacy,priv=pv&&pv.names===false,meOk=viewing&&member(myId());

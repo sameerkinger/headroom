@@ -8,12 +8,12 @@
 
 Headroom sits on top of Jira, Azure DevOps or ServiceNow. It reads their exports and catches the gaps people leave in the Scrum process. It isn't another tracker.
 
-[![Latest release](https://img.shields.io/github/v/release/skinger17/headroom?label=release&color=5b5bd6)](https://github.com/skinger17/headroom/releases/latest)
-[![Checks](https://github.com/skinger17/headroom/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/skinger17/headroom/actions/workflows/checks.yml)
+[![Latest release](https://img.shields.io/github/v/release/sameerkinger/headroom?label=release&color=5b5bd6)](https://github.com/sameerkinger/headroom/releases/latest)
+[![Checks](https://github.com/sameerkinger/headroom/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/sameerkinger/headroom/actions/workflows/checks.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-2f7d6d)](LICENSE)
 ![No network calls](https://img.shields.io/badge/network%20calls-none-2f7d6d)
 
-**[Try the demo](https://skinger17.github.io/headroom/Headroom.html)** &nbsp;·&nbsp; **[Download](https://github.com/skinger17/headroom/releases/latest)** &nbsp;·&nbsp; **[Read the guide](docs/guide.md)**
+**[Try the demo](https://sameerkinger.github.io/headroom/Headroom.html)** &nbsp;·&nbsp; **[Download](https://github.com/sameerkinger/headroom/releases/latest)** &nbsp;·&nbsp; **[Read the guide](docs/guide.md)**
 
 <img src="docs/dashboard.png" alt="Headroom leadership view with three sample teams" width="900">
 
@@ -109,4 +109,4 @@ Settings → About → Send feedback opens a new issue with the version filled i
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Use it, change it and build on it, including commercially, and keep the copyright notice with Sameer Kinger's name. Created by [Sameer Kinger](https://github.com/skinger17).
+MIT, see [LICENSE](LICENSE). Use it, change it and build on it, including commercially, and keep the copyright notice with Sameer Kinger's name. Created by [Sameer Kinger](https://github.com/sameerkinger).

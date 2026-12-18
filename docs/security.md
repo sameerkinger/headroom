@@ -23,7 +23,7 @@ Headroom is a single HTML file that runs offline in the browser. It has no serve
 
 Chrome and Edge give every page opened from a file on the computer (`file://`) the same storage area. Any other HTML file a user opens from disk in the same browser profile can run its own script and read what Headroom keeps in localStorage and IndexedDB. Headroom's own policy can't prevent this, because the other page has its own policy.
 
-The public demo on `skinger17.github.io` has the same problem for every page under that address, so it shows a notice asking for sample data only.
+The public demo on `sameerkinger.github.io` has the same problem for every page under that address, so it shows a notice asking for sample data only.
 
 Ways to close the gap, best first:
 
@@ -79,7 +79,7 @@ It doesn't hold passwords, contact details, health information or analytics.
 - **Checksums:** every release lists the SHA-256 of Headroom.html in `SHA256SUMS.txt`. To check a download:
   - On Windows: `certutil -hashfile Headroom.html SHA256`
   - On Mac or Linux: `shasum -a 256 Headroom.html`
-- **Build provenance:** from 2.13.0, each release's Headroom.html gets a signed GitHub attestation. A workflow rebuilds the file from the source at the release tag, checks it matches the download byte for byte, and signs it. To check a download: `gh attestation verify Headroom.html --repo skinger17/headroom`.
+- **Build provenance:** from 2.13.0, each release's Headroom.html gets a signed GitHub attestation. A workflow rebuilds the file from the source at the release tag, checks it matches the download byte for byte, and signs it. To check a download: `gh attestation verify Headroom.html --repo sameerkinger/headroom`.
 - **Pinned build tools:** the GitHub Actions the checks use are pinned to exact commits, so a changed upstream tag can't change what runs.
 - **Tests:** an automated suite of more than 380 browser tests runs on every change and before each release. It includes checks that injected markup in names and settings is not executed, and that no team member's name can be read from browser storage while the lock is on.
 - **Code review:** each medium or large change gets an independent review. The findings are recorded in [code-review.md](code-review.md).
@@ -92,4 +92,4 @@ It doesn't hold passwords, contact details, health information or analytics.
 
 ## Questions
 
-Open an issue at https://github.com/skinger17/headroom/issues.
+Open an issue at https://github.com/sameerkinger/headroom/issues.
