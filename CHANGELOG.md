@@ -4,6 +4,15 @@ What changed in each release of Headroom. The same notes show inside the app aft
 This file is written by `tools/build.py` from `src/js/01-core.js`; edit the notes there.
 Downloads and checksums are on the [releases page](https://github.com/sameerkinger/headroom/releases).
 
+## 2.20.6
+
+- Say/do is now measured against the commitment as you planned it. A committed story taken out or cancelled mid-sprint stays in the commitment, so a team can't raise its say/do by taking stories out. Past sprints where that happened will show a lower say/do than before. The burndown and burnup carry those stories until the day they left. To count only what is left of the commitment, as Headroom did before, change it in Settings → Health rules.
+- Stories by state. A team's Dashboard counts the stories and points in each state, in workflow order. With All teams picked there is a column for each team, and the Stories list can be filtered by state.
+- Trends works with All teams picked. Team sprints that start within three days of each other count as one program sprint, with velocity, say/do, spillover, scope added and lead time for all teams together and a velocity line for each team.
+- When you add a name that is already on another of your teams, Headroom points it out and offers Same person, so their capacity and leave are counted once. Not the same person undoes it.
+- Fixed: a cancelled story is no longer flagged as taken out with no reason. Skipping the setup guide no longer leaves an empty My team beside the first team you add. PODs across teams has a No POD row, so it adds up to the teams' totals. A team with capacity planning off shows no capacity or focus factor in Trends. The capacity outlook compares the days left in a running sprint with the same share of velocity. An older export loaded as history keeps the record of stories that moved team.
+- Also: Restore from backup is on the welcome screen, Settings opens with All teams picked, the Excel download has POD sheets, the team map is easier to read, and the Trends tiles and charts line up.
+
 ## 2.20.5
 
 - Stories works with All teams picked. Paste the program's export once and it goes straight to the split across your teams. Below it, every team's current stories are in one list with their team, POD and an added mid-sprint mark, and you can filter it to one team.
