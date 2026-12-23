@@ -87,12 +87,12 @@ function buildStories(d){const m=d.map,g=k=>m[k]>=0,B=idBook(d);const rows=d.tab
   .filter((seen=>s=>s.id&&!seen.has(s.id)&&seen.add(s.id))(new Set()));}
 /* replaces the sprint's stories with the new paste, keeping first-seen and done-seen days, logging removals and re-estimates, fixing the commitment on the first paste and recording today's numbers */
 function doImport(){const sp=sprint();if(!sp)return;MEMO=new WeakMap();const ch0=new Set((sp.changes||[]).filter(c=>c.type==="removed").map(remKey));const blk0=new Set(blockedOpen().map(e=>e.id));const d=importDraft;let fresh=buildStories(d);const oldM=new Map((sp.stories||[]).map(s=>[s.id,s])),old=id=>oldM.get(id);
- /* stories that moved between teams with their people stay where they went */
- fresh=dropMovedOut(sp,fresh,d);
  /* the day the export was taken: today, or an earlier day the person picked (an export from the sprint's first day counts as day one) */
  const now=today(),pick=IMPORT_ASOF||d.fileDate||"",t=ISO.test(pick)&&pick<=now?pick:now;
  /* an export older than the last one only fills in that day's history: the newer stories stay as they are */
  const lastDay=sp.importedAt?iso(new Date(sp.importedAt)):null;
+ /* stories that moved between teams with their people stay where they went; an older export loaded as history leaves the record alone */
+ fresh=dropMovedOut(sp,fresh,d,!!(lastDay&&t<lastDay&&(sp.stories||[]).length));
  if(lastDay&&t<lastDay&&(sp.stories||[]).length){const tmp=Object.assign({},sp,{stories:fresh});sp.snaps=sp.snaps||{};let snap=false;
   if(t>=sp.start&&t<=sp.end&&workingDays(sp).includes(t)){sp.snaps[t]=snapNow(tmp);snap=true;}
   const day=t<sp.start?sp.start:t;fresh.forEach(f=>{const o=old(f.id);if(o&&(!o.firstSeen||day<o.firstSeen))o.firstSeen=day;});
@@ -116,6 +116,8 @@ function doImport(){const sp=sprint();if(!sp)return;MEMO=new WeakMap();const ch0
    /* gone to another team's sprint with the same start: a move, not a removal */
    {const to=!f&&d.goesTo&&d.goesTo.get(o.id),X=to&&to!==me?to:null;
     if(X){sp.movedOut=sp.movedOut||{};sp.movedOut[o.id]=Object.assign({t:X.id,c:!!(sp.committed&&sp.committed.includes(o.id))},o.firstSeen?{f:o.firstSeen}:{});return;}}
+   /* dropped before the sprint started: planning wasn't final, so it leaves the commitment and isn't a removal */
+   if(t<sp.start&&(!f||stState(f)==="cancel")){if(sp.committed)sp.committed=sp.committed.filter(id=>id!==o.id);return;}
    if(!f||stState(f)==="cancel")log({type:"removed",id:o.id,title:o.title,points:o.points,owner:o.pid,by:o.openedBy||"",date:seenDay});});
   fresh.forEach(f=>{const o=old(f.id);if(o&&!o.unpointed&&o.points!==f.points)log({type:"reestimated",id:f.id,title:f.title,from:o.points,to:f.points,owner:f.pid,date:seenDay});});}
  if(!overlap)sp.approvals={};
@@ -144,6 +146,7 @@ function importChecks(d,prev,sp){const W=[];if(!sp)return W;
   if(vals.length&&!vals.some(v=>sprintMatch(v,sp.name))){const other=vals.length===1?S.sprints.find(x=>x!==sp&&sprintMatch(vals[0],x.name)):null;
    W.push({t:`The Sprint column says ${vals.slice(0,3).join(", ")}${vals.length>3?" and more":""}, but you're importing into ${sp.name}.`,id:other?other.id:"",name:other?other.name:""});}}
  const pick=IMPORT_ASOF||d.fileDate||"",t=ISO.test(pick)&&pick<=today()?pick:today();
+ if(t<sp.start)W.push({t:`The export is from ${niceDate(t)}, before ${sp.name} started on ${niceDate(sp.start)}. It counts as the sprint's first day.`});
  if(t>sp.end)W.push({t:`The export is from ${niceDate(t)}, after ${sp.name} ended on ${niceDate(sp.end)}.`});
  else if(workDaysBetween(t,sp.start)>5&&t<sp.start)W.push({t:`The export is from ${niceDate(t)}, more than a week before ${sp.name} starts on ${niceDate(sp.start)}.`});
  const names=[...new Set(prev.map(s=>s.assignee).filter(Boolean))];

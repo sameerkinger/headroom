@@ -51,7 +51,7 @@ function rehome(T,dry,only){if(!T||isExt(T))return 0;const t=today();let n=0;con
 function keepMovedIn(sp,fresh,old){const mi=sp.movedIn||{},have=new Set(fresh.map(s=>s.id));Object.keys(mi).forEach(id=>{if(have.has(id))return;const o=old.get(id);if(o)fresh.push(o);else delete mi[id];});}
 /* rows in this team's export for stories that moved to another team with their person: left out, unless the person is back here */
 /* only moves with a person (p) are held back; a split routes by assignee each time, so its record never hides a row */
-function dropMovedOut(sp,fresh,d){const mo=sp.movedOut||{},me=activeT();return fresh.filter(s=>{if(!mo[s.id])return true;if(!mo[s.id].p||(d&&d.goesTo&&d.goesTo.get(s.id)===me)){delete mo[s.id];return true;}const m=s.pid&&S.team.find(x=>x.id===s.pid&&!x.archived);if(m){delete mo[s.id];return true;}return false;});}
+function dropMovedOut(sp,fresh,d,keep){const mo=sp.movedOut||{},me=activeT(),forget=id=>{if(!keep)delete mo[id];};return fresh.filter(s=>{if(!mo[s.id])return true;if(!mo[s.id].p||(d&&d.goesTo&&d.goesTo.get(s.id)===me)){forget(s.id);return true;}const m=s.pid&&S.team.find(x=>x.id===s.pid&&!x.archived);if(m){forget(s.id);return true;}return false;});}
 /* existing teams that have fallen out of step: another team is in a sprint today and this one has no sprint on those
    dates. Offered on the team's dashboard and, for every team at once, on Leadership. */
 function runningElsewhere(T){const t=today();if(!T||isExt(T)||(T.sprints||[]).some(x=>x.start<=t&&x.end>=t))return null;

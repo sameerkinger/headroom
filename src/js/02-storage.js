@@ -93,11 +93,11 @@ function cleanSettings(x){const D=defaults().settings,s=isObj(x)?x:{},pal=isObj(
  const ww=[...new Set(arr(s.workWeek).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))];
  return {palette:Object.fromEntries(PSLOTS.map(([k])=>[k,typeof pal[k]==="string"&&HEX.test(pal[k])?pal[k].toUpperCase():PALETTES.brand[k]])),
   testShare:num(s.testShare,15,0,100),focusHours:num(s.focusHours,D.focusHours,0.5,24),hoursPerPoint:num(s.hoursPerPoint,D.hoursPerPoint,0.1,100),sprintDays:Math.round(num(s.sprintDays,D.sprintDays,1,60)),
-  workWeek:ww.length?ww.sort():D.workWeek,staleDays:Math.round(num(s.staleDays,D.staleDays,1,60)),ceremonyHours:num(s.ceremonyHours,0,0,200),dateOrder:s.dateOrder==="MDY"?"MDY":"DMY",
+  workWeek:ww.length?ww.sort():D.workWeek,staleDays:Math.round(num(s.staleDays,D.staleDays,1,60)),ceremonyHours:num(s.ceremonyHours,0,0,200),dateOrder:s.dateOrder==="MDY"?"MDY":"DMY",commitBase:s.commitBase==="left"?"left":"dayone",
   testStates:typeof s.testStates==="string"?str(s.testStates,1000):D.testStates,doneStates:typeof s.doneStates==="string"?str(s.doneStates,1000):D.doneStates,cancelStates:typeof s.cancelStates==="string"?str(s.cancelStates,1000):D.cancelStates,
   blockedStates:typeof s.blockedStates==="string"?str(s.blockedStates,1000):D.blockedStates,pointLabels:typeof s.pointLabels==="string"?str(s.pointLabels,1000):"",
   holidays:Array.isArray(s.holidays)?cleanHols(s.holidays):D.holidays,calendars:cleanCals(s.calendars),
-  features:cleanFeatures(s.features),rules:cleanRules(s.rules),retention:[0,6,12,24].includes(Number(s.retention))?Number(s.retention):0,...keepExtra(s,["retention","palette","focusHours","hoursPerPoint","sprintDays","workWeek","staleDays","ceremonyHours","dateOrder","testStates","doneStates","cancelStates","blockedStates","pointLabels","holidays","calendars","testShare","estimation","privacy","features","rules"]),
+  features:cleanFeatures(s.features),rules:cleanRules(s.rules),retention:[0,6,12,24].includes(Number(s.retention))?Number(s.retention):0,...keepExtra(s,["retention","palette","focusHours","hoursPerPoint","sprintDays","workWeek","staleDays","ceremonyHours","dateOrder","commitBase","testStates","doneStates","cancelStates","blockedStates","pointLabels","holidays","calendars","testShare","estimation","privacy","features","rules"]),
   estimation:s.estimation==="relative"?"relative":"hours",privacy:{...keepExtra(isObj(s.privacy)?s.privacy:{},["names"]),names:!!(isObj(s.privacy)&&s.privacy.names)}};}
 /* small stable hash (djb2) for ids of items in watched files that have none */
 /* deleted ids -> when; kept for a year, newest 5000 */
@@ -192,7 +192,7 @@ function logChange(text){S.log=S.log||[];text=String(text).slice(0,280);const L=
  if(L&&L.who===me()&&L.team===team&&L.text.replace(/ \(×\d+\)$/,"")===text&&Date.now()-Date.parse(L.at)<9e5){const n=Number((L.text.match(/\(×(\d+)\)$/)||[0,1])[1])+1;L.text=text+" (×"+n+")";L.at=new Date().toISOString();return;}
  S.log.push({id:uid(),at:new Date().toISOString(),who:me(),team,text});if(S.log.length>1000)S.log=S.log.slice(-1000);}
 /* runs fn as if team t were selected, using that file's settings but this viewer's colours and the stricter privacy */
-function withTeam(t,fn){const was=S.active,ws=S.settings,e=isExt(t)?extOf(t):null;S.active=t.id;if(e&&e.settings)S.settings=Object.assign({},e.settings,{palette:ws.palette,rules:ws.rules,privacy:{names:ws.privacy.names&&e.settings.privacy.names}});try{return fn();}finally{S.active=was;S.settings=ws;}}
+function withTeam(t,fn){const was=S.active,ws=S.settings,e=isExt(t)?extOf(t):null;S.active=t.id;if(e&&e.settings)S.settings=Object.assign({},e.settings,{palette:ws.palette,rules:ws.rules,commitBase:ws.commitBase,privacy:{names:ws.privacy.names&&e.settings.privacy.names}});try{return fn();}finally{S.active=was;S.settings=ws;}}
 /* state from this browser's storage, or a fresh start */
 /* Storage: the browser's database (IndexedDB) is the main store, because it holds far more than localStorage's ~5 MB.
    localStorage keeps a copy while it fits, so the page can draw straight away; each copy carries a save time and the newer one wins. */

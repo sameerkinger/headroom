@@ -1,6 +1,6 @@
 # Code review
 
-Current to version 2.20.5. This document replaces the separate 2.5.0 review: everything found in 2.5.0 is kept below, alongside what 2.6.0 to 2.20.5 added. It covers a line-by-line review of `Headroom.html` for security, correctness and speed, and an independent second review after each round of changes (2.5.0, then 2.6.0). Every fix listed here has a test. The suite has 382 browser tests and 12 merge tests, and all of them pass. Slower release checks are in `tests/deep/`.
+Current to version 2.20.6. This document replaces the separate 2.5.0 review: everything found in 2.5.0 is kept below, alongside what 2.6.0 to 2.20.6 added. It covers a line-by-line review of `Headroom.html` for security, correctness and speed, and an independent second review after each round of changes (2.5.0, then 2.6.0). Every fix listed here has a test. The suite has 382 browser tests and 12 merge tests, and all of them pass. Slower release checks are in `tests/deep/`.
 
 ## Security
 
@@ -158,6 +158,10 @@ Measured in headless Chrome with 8 teams, 20 sprints each and 144 stories per sp
 - **Passphrase lock** (`src/js/02-lock.js`). Optional. Values that hold team data are sealed with AES-GCM under a 256-bit key from PBKDF2-SHA-256 (600,000 iterations, random salt). The key is non-extractable and kept per tab. Each write has a new IV, and each value is bound to its slot name. Sealed values live under their own names (`data.s` and so on), so older versions find nothing and can't overwrite them. After unlock, anything left readable is sealed, and a sealed copy it replaces is set aside rather than dropped. No readable copy stays in localStorage. Turning the lock off needs the passphrase.
 - **Independent review of the lock:** no crypto problems. One high finding (an older Headroom tab could keep writing readable data) and three medium ones (older versions could overwrite locked data, one damaged copy blocked every save, a double click could interleave two runs), all fixed with tests. Accepted and documented: the lock protects privacy, not against tampering.
 - **Build pipeline.** GitHub Actions are pinned to commit SHAs. A release workflow rebuilds `Headroom.html` at the tag, checks it matches the download byte for byte, and publishes a build-provenance attestation.
+
+## Commitment as planned, and a made-up program as a test (2.20.6)
+
+A functional test built three teams, five PODs and four sprints through the app's own screens on a simulated clock, pasted 15 exports, and compared every figure with numbers worked out separately. It found 15 discrepancies. The main one: the commitment shrank whenever a committed story was taken out or cancelled, so say/do read 87% where the plan gave 72%. The commitment now keeps those stories, with a setting to count only what is left. An independent review of the fixes raised 14 points; the ones that needed a change are fixed, including linking two people only when the user says they are the same person, and stories dropped before the sprint starts leaving the commitment. Known limit: a committed story that is done and then missing from a later export drops from both the commitment and the done figure, so the export should include every state. The test is kept as `tests/deep/program.py` (50 checks). Stories by state and combined Trends, added in the same release, were reviewed independently (10 findings, all fixed) with checks in `tests/deep/combined.py`.
 
 ## Stories with All teams picked (2.20.5)
 

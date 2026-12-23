@@ -59,7 +59,7 @@ Paste the stories export from your Scrum tool and Headroom compares each person'
 
 ### A safe commit line
 
-After your first finished sprint, Headroom multiplies capacity by your recent say/do ratio (committed points actually done) and warns you when the plan goes above it.
+After your first finished sprint, Headroom multiplies capacity by your recent say/do ratio (committed points actually done, where the commitment includes committed stories taken out or cancelled since) and warns you when the plan goes above it.
 
 ### Things that need attention
 
@@ -85,7 +85,7 @@ If your export writes Assigned to as Name (ID), Headroom shows the name in Opene
 
 ### All teams, combined
 
-Pick All teams (combined) at the top of the team picker. The Dashboard then adds up every team's current sprint: capacity from teams with capacity planning on, committed, done and open points, say/do weighted by points, blocked stories, a burndown for teams on the same sprint days, a row per team, PODs with the same name added up, and what needs attention in any team. Stories works too: paste the program's export once and it's split across your teams, with every team's stories listed below. Team and leave, Sprint, My sprint, Trends and Settings ask you to pick a team.
+Pick All teams (combined) at the top of the team picker. The Dashboard then adds up every team's current sprint: capacity from teams with capacity planning on, committed, done and open points, say/do weighted by points, blocked stories, a burndown for teams on the same sprint days, a row per team, PODs with the same name added up, and what needs attention in any team. Stories works too: paste the program's export once and it's split across your teams, with every team's stories listed below. Trends shows the program sprint by sprint, and the Dashboard counts stories by state for each team. Team and leave, Sprint and My sprint ask you to pick a team.
 
 ### Teams on the same sprints
 

@@ -11,7 +11,20 @@ function personStories(sp,pid){return liveStories(sp).filter(s=>s.pid===pid);}
 /* adds up an array, optionally through f */
 function sum(a,f){return a.reduce((t,x)=>t+(f?f(x):x),0);}
 /* points committed at the start of the sprint (all counted stories before the first paste fixes the commitment) */
-function committedPts(sp){if(!sp.committed)return sum(liveStories(sp),s=>s.points);const c=new Set(sp.committed);return sum(liveStories(sp).filter(s=>c.has(s.id)),s=>s.points);}
+/* committed stories that are no longer counted: taken out of the sprint, or cancelled. A story that went to another team
+   with its person isn't here: it keeps its commitment in that team. One entry a story, with the day it left. */
+function takenOut(sp){if(!sp||!sp.committed)return [];const c=new Set(sp.committed),live=new Set(liveStories(sp).map(s=>s.id)),mo=sp.movedOut||{},out=new Map();
+ (sp.stories||[]).forEach(s=>{if(c.has(s.id)&&stState(s)==="cancel")out.set(s.id,{id:s.id,points:s.points||0,cancel:true,date:stateStart(s,sp),guess:true,pid:s.pid||null,s});});
+ (sp.changes||[]).forEach(x=>{if(x.type!=="removed"||!c.has(x.id)||live.has(x.id)||mo[x.id])return;const e=out.get(x.id);
+  if(e){if(e.cancel){/* the paste that first showed it cancelled dates it better than the state's own clock */if(x.date&&(e.guess||x.date<e.date)){e.date=x.date;e.guess=false;}/* a tracker that clears the points on cancel: the paste before still had them */if(!e.points&&x.points)e.points=x.points;}else if(x.date>e.date){e.date=x.date;e.points=x.points||0;}}else out.set(x.id,{id:x.id,points:x.points||0,cancel:false,date:x.date||"",pid:x.owner||null});});
+ return [...out.values()];}
+/* say/do against the commitment as it was planned (the default), or against what is left of it (how Headroom counted up to 2.20.5) */
+function dayOneBase(){return !(S&&S.settings&&S.settings.commitBase==="left");}
+/* committed points still in the sprint */
+function committedLeft(sp){if(!sp.committed)return sum(liveStories(sp),s=>s.points);const c=new Set(sp.committed);return sum(liveStories(sp).filter(s=>c.has(s.id)),s=>s.points);}
+/* the commitment: committed stories at their current points, plus those taken out or cancelled since, at the points they had */
+function committedPts(sp){const left=committedLeft(sp);return sp.committed&&dayOneBase()?left+sum(takenOut(sp),x=>x.points):left;}
+function takenOutPts(sp){return dayOneBase()?sum(takenOut(sp),x=>x.points):0;}
 /* a story counts as done for a sprint only if it was done by the sprint's last day */
 function doneBy(s,sp){return stState(s)==="done"&&(doneDate(s)||sp.end)<=sp.end;}
 /* points done by the sprint's end (or by upto) */

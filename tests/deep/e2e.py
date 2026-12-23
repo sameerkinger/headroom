@@ -58,7 +58,7 @@ async def journey(b):
     await pg.click("nav >> text=Dashboard"); await pg.click("[data-act=sub][data-g=dash][data-k=today]")
     check("free time is flagged on the Dashboard", "room for more work" in (await pg.inner_text("#main")).lower())
     await pg.click("nav >> text=Team and leave")
-    lv = await pg.evaluate("(()=>{let d=today(),n=0;while(n<2){d=addDays(d,1);const w=parseIso(d).getDay();if(w&&w<6)n++;}return d;})()")
+    lv = await pg.evaluate("(()=>{const w=workingDays(sprint()).filter(d=>d>today());return w[1]||w[0];})()")  # a working day of the sprint, so a public holiday can't be picked
     before = await pg.evaluate("capHours(sprint(),S.team.find(m=>m.name==='Bob Roy'))")
     await pg.select_option("#plWho", label="Bob Roy"); await pg.fill("#plFrom", lv); await pg.fill("#plTo", lv); await pg.click("[data-act=addPlanned]")
     after = await pg.evaluate("capHours(sprint(),S.team.find(m=>m.name==='Bob Roy'))")

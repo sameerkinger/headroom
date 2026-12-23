@@ -11,7 +11,7 @@ function carriedIn(sp){const prev=history(sp,1)[0];if(!prev)return {prev:null,st
 const EMC={ink:"#1c1c1a",muted:"#5f5e5a",faint:"#8a8984",line:"#e2e0d8",rule:"#ecebe6",track:"#f0efea",band:"#f3f3fb",pri:"#6367FF",priDark:"#3f43c9",priLight:"#a9abff",bad:"#810B38",badBg:"#fbe9ec",warn:"#b54708",warnBg:"#fdf1e3",ok:"#3b6d11",okBg:"#eaf3e1",grey:"#d9d7d0"};
 const nStories=n=>n+(n===1?" story":" stories");
 function emailData(sp,kind){const T=activeT(),team=activeTeam(),wd=workingDays(sp),live=liveStories(sp),has=live.length>0;
- const capT=sum(team,m=>capPts(sp,m)),committed=sp.committed?committedPts(sp):sum(live,s=>s.points),nCom=sp.committed?(sp.committed||[]).length:live.length;
+ const capT=sum(team,m=>capPts(sp,m)),committed=sp.committed?committedPts(sp):sum(live,s=>s.points),nCom=sp.committed?(()=>{const c=new Set(sp.committed);return live.filter(s=>c.has(s.id)).length+(dayOneBase()?takenOut(sp).length:0);})():live.length;
  const hist=history(sp,3).map(sayDo).filter(v=>v!=null),ratio=hist.length?sum(hist)/hist.length:null,safe=ratio==null?null:capT*Math.min(1,ratio);
  const ci=carriedIn(sp),name=noNames(T.name)+" · "+noNames(sp.name),goal=noNames(sp.goal||""),pasted=sp.importedAt&&!isNaN(Date.parse(sp.importedAt))?iso(new Date(sp.importedAt)):"";
  const D={kind,name,title:name,goal,has,dates:niceDate(sp.start)+" to "+niceDate(sp.end)+" · "+wd.length+" working day"+(wd.length===1?"":"s"),
@@ -41,7 +41,7 @@ function emailData(sp,kind){const T=activeT(),team=activeTeam(),wd=workingDays(s
   if(has&&!D.notes.length)D.notes.push(["Nothing to flag at the start.","ok"]);}
  else{const sd=sayDo(sp),done=donePts(sp),fin=sprintStatus(sp)==="finished",open=fin?spill(sp):(()=>{const o=live.filter(s=>!doneBy(s,sp));return {n:o.length,pts:sum(o,s=>s.points)};})();
   const sc=sp.committed?scope(sp):null,nb=live.filter(s=>isBlocked(s)).length,next=sortedSprints().find(x=>x.start>sp.start),pct=committed?(sd==null?Math.min(done,committed)/committed:sd):null,ru=remUnexplained(sp).length;
-  D.subject=`${name} ended (${niceDate(sp.start)} to ${niceDate(sp.end)}): ${fmt(done)} of ${fmt(committed)} pts done`;D.eyebrow="Sprint end";D.notesLabel="Next";
+  D.subject=`${name} ended (${niceDate(sp.start)} to ${niceDate(sp.end)}): ${pct==null?fmt(done)+" pts done":fmt(Math.round(Math.min(committed,committed*pct)*10)/10)+" of "+fmt(committed)+" committed pts done"}`;D.eyebrow="Sprint end";D.notesLabel="Next";
   D.pill=!has?["No stories yet",""]:sp.goalStatus?["Goal "+GOAL[sp.goalStatus].toLowerCase(),sp.goalStatus==="met"?"ok":sp.goalStatus==="missed"?"bad":"warn"]:["Goal not recorded","warn"];
   if(has&&committed){const dc=Math.min(committed,committed*pct);
    D.bar={label:"What we committed, and what got done",scale:committed,segs:[{pts:dc,c:EMC.ok},{pts:Math.max(0,committed-dc),c:EMC.grey}].filter(s=>s.pts>0.05),
@@ -49,7 +49,7 @@ function emailData(sp,kind){const T=activeT(),team=activeTeam(),wd=workingDays(s
   D.tiles=[["Delivered",pct==null?"–":Math.round(pct*100)+"%",fmt(done)+" pts done",pct==null?"":pct>=0.85?"ok":pct>=0.7?"warn":"bad"],["Spillover out",fmt(open.pts)+" pts",nStories(open.n),open.n?"warn":""],
    ["Added",sc?fmt(sc.aPts)+" pts":"–",sc?(sc.un.length?sc.un.length+" unapproved":nStories(sc.a.length)):"",sc&&sc.un.length?"warn":""],["Blocked",String(nb),"at the end",nb?"warn":""]];
   if(has&&open.n)D.notes.push([`${nStories(open.n)} (${fmt(open.pts)} pts) ${next?"move into "+noNames(next.name):"weren't finished"}.`,""]);
-  if(sc&&sc.rem.length){const n=new Set(sc.rem.map(c=>c.id)).size;D.notes.push([`${nStories(n)} taken out mid-sprint${ru?`, ${ru} with no reason recorded`:""}.`,ru?"warn":""]);}
+  if(sc&&sc.rem.length){const n=new Set(sc.rem.map(c=>c.id)).size;D.notes.push([`${nStories(n)} (${fmt(sc.remPts)} pts) taken out or cancelled mid-sprint${ru?`, ${ru} with no reason recorded`:""}.`,ru?"warn":""]);}
   else if(has)D.notes.push(["Nothing was taken out mid-sprint.",""]);
   if(ci.prev&&ci.stories.length)D.notes.push([`${nStories(ci.stories.length)} (${fmt(ci.pts)} pts) had come in from ${noNames(ci.prev.name)}.`,""]);}
  return D;}

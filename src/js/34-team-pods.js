@@ -20,9 +20,10 @@ function podStats0(sp,T,ps){const cap=!T.noCap,t=today(),run=sprintStatus(sp)===
  const live=liveStories(sp),com=new Set(sp.committed||live.map(s=>s.id)),rows=ps.map(p=>({p,people:[],stories:[]})).concat([{p:null,people:[],stories:[]}]);
  const row=p=>rows.find(r=>r.p===p)||rows[rows.length-1];
  (T.team||[]).filter(m=>!m.archived).forEach(m=>{const ps=podsOf(m,T);(ps.length?ps:[null]).forEach((p,i)=>row(p).people.push({m,share:1/Math.max(1,ps.length),main:i===0}));});live.forEach(s=>row(storyPod(s,T,byId)).stories.push(s));
- return rows.filter(r=>r.p||r.people.length||r.stories.length).map(r=>{const pl=sum(r.stories,s=>s.points),dn=sum(r.stories.filter(s=>doneBy(s,sp)),s=>s.points);
+ if(dayOneBase())takenOut(sp).forEach(x=>{const m=x.pid&&byId.get(x.pid),r=row(x.s?storyPod(x.s,T,byId):m?podOf(m,T):null);r.gone=(r.gone||0)+x.points;});
+ return rows.filter(r=>r.p||r.people.length||r.stories.length||r.gone).map(r=>{const pl=sum(r.stories,s=>s.points),dn=sum(r.stories.filter(s=>doneBy(s,sp)),s=>s.points);
   const c=cap?sum(r.people,x=>capPts(sp,x.m)*x.share):null,left=cap&&run?sum(r.people,x=>capPts(sp,x.m,t)*x.share):null,open=sum(r.stories.filter(s=>!doneBy(s,sp)),s=>s.points);
-  return {...r,name:r.p?r.p.name:"No POD",planned:pl,committed:sum(r.stories.filter(s=>com.has(s.id)),s=>s.points),done:dn,cap:c,left,open,
+  return {...r,name:r.p?r.p.name:"No POD",planned:pl,committed:sum(r.stories.filter(s=>com.has(s.id)),s=>s.points)+(sp.committed?r.gone||0:0),done:dn,cap:c,left,open,
    blocked:r.stories.filter(isBlocked).length,over:cap?r.people.filter(x=>x.main).map(x=>x.m).filter(m=>(run?openWork(sp,m)-capPts(sp,m,t):sum(personStories(sp,m.id),s=>s.points)-capPts(sp,m))>0.5).length:0};});}
 /* the By POD card on the Dashboard */
 function viewPodCard(sp){const R=podStats(sp);if(!R.length)return "";const cap=!noCap(),run=sprintStatus(sp)==="active";

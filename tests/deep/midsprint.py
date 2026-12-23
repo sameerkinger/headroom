@@ -108,6 +108,14 @@ async def main():
           S.active=A.id;importDraft={table:{headers:['Number','Short description','Assigned to','Points','State','Sprint'],rows:a.stories.map(s=>[s.id,s.title,'','3','Ready','Sprint 7']).concat([['B9','Back again','Ananya Rao','3','Ready','Sprint 7']])},
            map:guessMap(['Number','Short description','Assigned to','Points','State','Sprint'],'servicenow'),preset:'servicenow',sprintVal:'',moduleVal:''};doImport();return a.stories.some(s=>s.id==='B9')&&!a.movedOut['B9'];})()""")
         check("a story a split moved away comes back when the team's own paste has it", back)
+        # planning isn't final before the sprint starts: a story dropped then leaves the commitment and isn't a removal
+        await pg.evaluate("""(()=>{const T=newTeam('Plan');T.team=[{id:'p0',name:'Pat Planner',role:'Developer',pct:100,aliases:[]}];S.teams.push(T);S.active=T.id;setCombined(false);
+          const d=new Date();d.setDate(d.getDate()+7);const sp={id:'s9',name:'Sprint 7',start:iso(d),end:'',goal:'',att:{},events:[],pct:{},committed:null,stories:[]};sp.end=endFromLength(sp.start,10);T.sprints=[sp];T.current='s9';save();render();})()""")
+        await paste(pg, [row("P1", "Pat Planner"), row("P2", "Pat Planner"), row("P3", "Pat Planner")], split=False)
+        await pg.evaluate("S.active=S.teams.find(t=>t.name==='Plan').id;render()")
+        await paste(pg, [row("P1", "Pat Planner"), row("P2", "Pat Planner")], split=False)
+        res = await pg.evaluate("withTeam(S.teams.find(t=>t.name==='Plan'),()=>{const sp=sprint();return [(sp.committed||[]).slice().sort().join(),(sp.changes||[]).filter(c=>c.type==='removed').length,committedPts(sp),takenOut(sp).length];})")
+        check("a story dropped before the sprint starts leaves the commitment and isn't logged as taken out", res == ["P1,P2", 0, 6, 0], str(res))
         check("no page errors", not errors, "; ".join(errors[:3]))
         await b.close()
     print(f"{sum(R)} of {len(R)} passed"); sys.exit(0 if all(R) else 1)
