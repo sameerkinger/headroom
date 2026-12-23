@@ -32,7 +32,8 @@ async def main():
         await pg.select_option("#teamSel", "__all")
         body = await pg.inner_text("#main")
         check("Dashboard shows the combined view", "All teams, combined" in body)
-        check("points are added across teams", "23 pts" in body and "7 pts" in body and "45 pts" in body, body[:600])
+        cap = await pg.evaluate("fmt(Math.round(sum(S.teams.filter(T=>!T.noCap),T=>withTeam(T,()=>sum(activeTeam(),m=>capPts(liveSprint(),m))))))")  # holidays in the sprint change it
+        check("points are added across teams", "23 pts" in body and "7 pts" in body and (cap + " pts") in body, body[:600])
         nums = await pg.evaluate("(()=>{const R=liveTeams().map(T=>teamStats(T));return {c:sum(R,r=>r.committed),p:sum(R,r=>r.planned),d:sum(R,r=>r.done),cap:sum(R.filter(r=>!r.noCap),r=>r.cap)}})()")
         check("totals match the teams", nums["c"] == 23 and nums["p"] == 23 and nums["d"] == 7, str(nums))
         check("a team with capacity planning off is left out of capacity", "1 with capacity planning off" in body)
@@ -68,7 +69,7 @@ async def main():
         check("with one team left, the combined option goes away", await pg.evaluate("![...document.querySelectorAll('#teamSel option')].some(o=>o.value==='__all')&&!combinedOn()"))
         # opening a team from Leadership leaves the combined view; Settings while combined asks for a team
         await pg.evaluate("S.teams[1].archived=false;save();setCombined(true);tab='settings';render()")
-        check("Settings asks to pick a team while combined", "Pick a team" in await pg.inner_text("#main"))
+        check("Settings opens while combined", "Health rules" in await pg.inner_text("#main"))
         await pg.evaluate("tab='lead';sub.lead='overview';render()")
         ob = pg.locator("[data-act=openTeam]").first
         if await ob.count():

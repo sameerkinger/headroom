@@ -4,7 +4,7 @@
 import subprocess, sys, pathlib, time
 HERE = pathlib.Path(__file__).resolve().parent
 quick = "--quick" in sys.argv
-RUNS = [["fuzz.py", "40" if quick else "300"], ["imports.py"], ["upgrade.py"], ["rollback.py"], ["scale.py"], ["visual.py"], ["contrast.py"], ["tabs.py"], ["empty.py"], ["e2e.py"], ["split.py"], ["history.py"], ["negative.py"], ["combined.py"], ["midsprint.py"]]
+RUNS = [["fuzz.py", "40" if quick else "300"], ["imports.py"], ["upgrade.py"], ["rollback.py"], ["scale.py"], ["visual.py"], ["contrast.py"], ["tabs.py"], ["empty.py"], ["e2e.py"], ["split.py"], ["history.py"], ["negative.py"], ["combined.py"], ["midsprint.py"], ["program.py"]]
 failed = []
 for cmd in RUNS:
     t = time.time()
