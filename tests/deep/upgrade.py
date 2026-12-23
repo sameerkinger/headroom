@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from common import PAGE, PAGE_FILE, LAUNCH, OUT, ROOT
 
-TAGS = ["v2.8.0", "v2.9.0", "v2.10.0", "v2.10.1", "v2.11.0", "v2.12.0", "v2.13.0", "v2.14.0", "v2.15.0", "v2.16.0", "v2.17.0", "v2.18.0", "v2.19.0", "v2.20.0", "v2.20.1", "v2.20.2", "v2.20.3", "v2.20.4"]
+TAGS = ["v2.8.0", "v2.9.0", "v2.10.0", "v2.10.1", "v2.11.0", "v2.12.0", "v2.13.0", "v2.14.0", "v2.15.0", "v2.16.0", "v2.17.0", "v2.18.0", "v2.19.0", "v2.20.0", "v2.20.1", "v2.20.2", "v2.20.3", "v2.20.4", "v2.20.5"]
 NEW = str(PAGE_FILE)
 COUNT = """(()=>{const t=S.teams;return {teams:t.length,people:t.reduce((a,T)=>a+(T.team||[]).length,0),sprints:t.reduce((a,T)=>a+(T.sprints||[]).length,0),
  stories:t.reduce((a,T)=>a+(T.sprints||[]).reduce((b,s)=>b+(s.stories||[]).length,0),0),actions:t.reduce((a,T)=>a+(T.actions||[]).length,0),blockers:t.reduce((a,T)=>a+(T.blockers||[]).length,0),
