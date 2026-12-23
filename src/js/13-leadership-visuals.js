@@ -85,7 +85,7 @@ function leadKpis(R){const w=R.filter(r=>r.sp),act=w.filter(r=>r.status==="activ
   ${tile("Work done",dn==null?"–":Math.round(dn)+"%",tg==null?"of planned":Math.round(tg)+"% of the sprint gone",dn==null?"":tBehind(dn,tg),dn==null?"":`<div class="bar mini"><b style="width:${Math.min(100,dn)}%;background:${TONEFILL[tBehind(dn,tg)]}"></b><span class="mark" style="left:calc(${Math.min(100,tg)}% - 1px)"></span></div>`)}
   ${(()=>{const L=w.filter(r=>r.planned&&!r.noCap).map(r=>r.cap>0?r.planned/r.cap*100:Infinity),hi=L.length?Math.max(...L):null,over=L.filter(v=>Math.round(v)>100).length;return tile("Load",load==null?"–":over?`${over} of ${L.length}`:Math.round(load)+"%",`${over?`<span style="color:var(--bad)">${over===1?"team":"teams"} over capacity</span>${load==null?"":" · average "+Math.round(load)+"%"}`:"average of teams · none over capacity"} · ${fmt(Math.round(sum(w,r=>r.capH)))} focus hours`,tLoad(hi));})()}
   ${tile("Scope added",scp==null?"–":Math.round(scp)+"%",unN?`<span style="color:var(--bad)">${unN} ${unN===1?"story":"stories"} without approval</span>`:"of commitments, all approved",unN?"bad":toneHi(scp,10,20))}
-  ${tile("Say/do",pctTxt(sd),"average of teams, last 3 sprints",tSayDo(sd))}
+  ${tile("Say/do",pctTxt(sd),"average of teams, last 3 sprints"+(()=>{const p=sdR.length>1?combinedSayDo(w):null;return p==null?"":" ("+pctTxt(p)+" by points)";})(),tSayDo(sd))}
   ${tile("Sprint goals met",g.n?g.m+" of "+g.n:"–","all teams, last 6 sprints each",g.n?toneLo(g.m/g.n,0.5,0.8):"")}
   ${tile("Blockers",bl,late?`<span style="color:var(--bad)">${late} overdue</span>`:"none overdue",late?"bad":bl?"warn":"ok")}</div>`;}
 

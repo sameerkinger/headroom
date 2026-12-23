@@ -23,13 +23,13 @@ function pastLine(sp,id,noBefore){const P=storyPast(sp,id);if(!P.any)return "";c
 function viewRemovedLog(){const sps=sortedSprints().filter(x=>(x.changes||[]).some(c=>c.type==="removed"));
  if(!sps.length)return `<div class="card"><h2>Stories taken out mid-sprint</h2><p class="muted" style="margin:0">None so far. When a paste no longer has a story the sprint had, it shows here with the reason you record.</p></div>`;
  const rows=[];sps.forEach(x=>(x.changes||[]).filter(c=>c.type==="removed").forEach(c=>rows.push({x,c,w:remWhy(x,c),f:remFate(x,c)})));
- const by=new Map();rows.forEach(r=>{const k=r.f.k==="back"?"_back":r.w.why||"_none";const o=by.get(k)||{n:0,pts:0};o.n++;o.pts+=r.c.points||0;by.set(k,o);});
- const lab=k=>k==="_none"?"No reason recorded":k==="_back"?"Came straight back":REMWHY[k]||k,tot=rows.length;
- let h=`<div class="card"><h2>Why stories were taken out</h2><p class="muted small-t">${tot} ${tot===1?"story":"stories"} taken out across ${sps.length} sprint${sps.length===1?"":"s"}. Record the reason on Dashboard → Product Owner and scope, in the sprint it happened.</p>
+ const by=new Map();rows.forEach(r=>{const k=r.f.k==="back"?"_back":r.w.why||(r.f.k==="cancel"?"_cancel":"_none");const o=by.get(k)||{n:0,pts:0};o.n++;o.pts+=r.c.points||0;by.set(k,o);});
+ const lab=k=>k==="_none"?"No reason recorded":k==="_back"?"Came straight back":k==="_cancel"?"Cancelled":REMWHY[k]||k,tot=rows.length;
+ let h=`<div class="card"><h2>Why stories were taken out</h2><p class="muted small-t">${tot} ${tot===1?"story":"stories"} taken out or cancelled across ${sps.length} sprint${sps.length===1?"":"s"}. Record the reason on Dashboard → Product Owner and scope, in the sprint it happened.</p>
   ${hbars([...by.entries()].sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>({label:lab(k),v:o.n,txt:o.n+" · "+fmt(o.pts)+" pts",tone:k==="_none"?"bad":""})),{max:Math.max(...[...by.values()].map(o=>o.n)),label:"Stories taken out, by reason"})}</div>`;
  h+=`<div class="card"><h2>Every story taken out</h2><div class="scroll"><table><thead><tr><th>Sprint</th><th>Story</th><th>Pts</th><th>Out on</th><th>Why</th><th>PO told</th><th>What happened next</th></tr></thead><tbody>`;
  rows.slice().reverse().forEach(({x,c,w,f})=>{h+=`<tr><td>${esc(x.name)}</td><td><b>${esc(c.id)}</b> ${esc(c.title)}</td><td>${fmt(c.points)}</td><td>${niceDate(c.date)}</td>
-  <td>${w.why?esc(REMWHY[w.why]||w.why):f.k==="back"?'<span class="muted">came back</span>':'<span class="chip c-warn" style="margin:0">Not recorded</span>'}${w.note?`<div class="muted small-t">${esc(w.note)}</div>`:w.why==="other"?' <span class="chip c-warn" style="margin:0">needs a note</span>':""}</td><td>${w.po?"Yes":"–"}</td><td class="small-t">${esc(f.txt)}</td></tr>`;});
+  <td>${w.why?esc(REMWHY[w.why]||w.why):f.k==="back"?'<span class="muted">came back</span>':f.k==="cancel"?"Cancelled":'<span class="chip c-warn" style="margin:0">Not recorded</span>'}${w.note?`<div class="muted small-t">${esc(w.note)}</div>`:w.why==="other"?' <span class="chip c-warn" style="margin:0">needs a note</span>':""}</td><td>${w.po?"Yes":"–"}</td><td class="small-t">${esc(f.txt)}</td></tr>`;});
  return h+`</tbody></table></div></div>`;}
 
 /* ---------- Lead time: from Created to done, or to Released on when the export has it ---------- */

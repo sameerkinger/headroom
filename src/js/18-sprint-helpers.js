@@ -31,3 +31,14 @@ function sprintSummary(sp){const T=activeT(),r0=teamStats(T),r=r0.sp===sp?r0:nul
  const open=live.filter(x=>!doneBy(x,sp));if(open.length&&st!=="finished"){L.push("");L.push("Open: "+open.length+" stor"+(open.length===1?"y":"ies")+", "+fmt(sum(open,x=>x.points))+" pts. Largest: "+open.slice().sort((a,b)=>b.points-a.points).slice(0,3).map(x=>x.id+" "+x.title+" ("+fmt(x.points)+" pts)"+(NM&&x.pid&&member(x.pid)?", "+member(x.pid).name:"")).join("; ")+".");}
  L.push("");L.push("From Headroom, "+niceDate(t)+".");
  return L.join("\n");}
+
+/* the same name on another of your teams: almost always the same person. Linking them shares planned leave and lets
+   Team and leave warn when their % adds up to more than 100 */
+function twinsOf(T,m){const out=[];if(!T||!m)return out;S.teams.forEach(x=>{if(x===T||x.archived||isExt(x))return;(x.team||[]).forEach(p=>{if(!p.archived&&norm(p.name)===norm(m.name)&&(p.link||p.id)!==(m.link||m.id))out.push({T:x,p});});});return out;}
+function linkTwins(T,m){const tw=twinsOf(T,m);if(!tw.length)return [];const mine=m.link||m.id,k=mine,olds=new Set(tw.map(o=>o.p.link||o.p.id));
+ S.teams.forEach(x=>(x.team||[]).forEach(q=>{const kk=q.link||q.id;if(kk===mine||olds.has(kk))q.link=k;}));MEMO=new WeakMap();return tw.map(o=>o.T.name);}
+/* the others in this person's link group, on other teams */
+function linkMates(T,m){const out=[];if(!m||!m.link)return out;S.teams.forEach(x=>{if(x===T)return;(x.team||[]).forEach(p=>{if(!p.archived&&p.link===m.link)out.push({T:x,p});});});return out;}
+/* undo a link: this person stands alone again; a group left with one member is no group */
+function unlinkPerson(T,m){const k=m.link;if(!k)return;const rest=[];S.teams.forEach(x=>(x.team||[]).forEach(q=>{if(q!==m&&q.link===k)rest.push(q);}));m.link="";
+ if(rest.length){const nk=rest.some(q=>q.id===k)?k:rest[0].id;rest.forEach(q=>{q.link=rest.length>1?nk:"";});}MEMO=new WeakMap();}

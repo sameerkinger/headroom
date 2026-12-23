@@ -85,7 +85,7 @@ function podMap(M,L){const teams=M.teams,n=teams.length;if(n<2)return "";
    ${x.ls.map((l,i)=>{const ind=l.startsWith("  "),hd=!ind&&teamPods(x.T).length&&x.ls.some(y=>y.startsWith("  "));return `<text x="${(x.cx-bw/2+(ind?26:14)).toFixed(1)}" y="${(x.cy-x.bh/2+46+i*17).toFixed(1)}" font-size="12"${hd?' font-weight="600"':""} style="fill:var(${hd?"--ink":"--muted"})">${esc(cut(l.trim(),bw>180?24:20))}</text>`;}).join("")}</g>`;}).join("");
  const flows=[...pairs.values()],sumTxt=n+" teams; "+(flows.length?flows.map(a=>a.from.name+" to "+a.to.name+": "+a.ppl.size+(a.ppl.size===1?" person":" people")+(a.planned?"":" (not planned)")).join("; "):"no team gives time to another");
  return `<div class="card"><h2>Team map</h2><p class="muted small-t" style="margin-top:0">Each box is a team, with its people${S.settings.privacy.names?" (↗ also works in another team)":" by role"}, grouped by POD where the team has PODs. Arrows show time given to another team: solid when it's planned as a % on that team, dashed when stories show help nobody planned. Thicker arrows carry more hours and points.</p>
-  <div class="scroll"><svg class="podmap" viewBox="0 0 ${W} ${Math.round(H)}" role="img" aria-label="${esc(sumTxt)}" style="width:100%;min-width:640px;height:auto;display:block">
+  <div class="scroll"><svg class="podmap" viewBox="0 0 ${W} ${Math.round(H)}" role="img" aria-label="${esc(sumTxt)}" style="width:100%;min-width:640px;max-width:1100px;max-height:none;height:auto;display:block;margin:0 auto">
   <defs><marker id="pm-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker><marker id="pm-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
   ${arrows}${boxes}${labels}</svg></div>
   <div class="row small-t muted" style="gap:16px;margin-top:6px"><span><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--accent)" stroke-width="3"/></svg> planned</span><span><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/></svg> not planned</span></div></div>`;}
@@ -96,7 +96,7 @@ function podGroups(T,home){const G=teamPods(T).map(pd=>({name:pd.name,ppl:home.f
 /* names hidden: a POD with fewer than MINCO people folds into "in smaller PODs", so one person can't be picked out */
 function podCountLines(G,total){const big=G.filter(g=>g.ppl.length>=MINCO),small=sum(G.filter(g=>g.ppl.length<MINCO),g=>g.ppl.length);
  if(small&&small<MINCO&&big.length<1)return [total+" people"];if(small&&small<MINCO)return [total+" people in "+G.length+" PODs"];
- return big.map(g=>g.name+": "+g.ppl.length+" people").concat(small?[small+" in smaller PODs"]:[]);}
+ return big.map(g=>g.name+": "+g.ppl.length+" people").concat(small?[small+(G.some(g=>g.name==="No POD"&&g.ppl.length<MINCO)?(G.filter(g=>g.ppl.length<MINCO).length>1?" in small PODs or none":" in no POD"):" in smaller PODs")]:[]);}
 function plural(n,w){return n===1?w:/s$/i.test(w)?w:w+"s";}
 
 function viewPods(){const M=podModel(),L=podLinks(),teams=M.teams,ppl=M.people;

@@ -59,6 +59,11 @@ function buildXlsx(sheets) {
   ].concat(sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows, s.widths) })));
   return zipStore(files);
 }
+/* names hidden: PODs of fewer than MINCO people are added into one row, and left out if that row is still that small */
+function xFold(rows, named) { if (named) return rows; const big = rows.filter(r => r.people >= MINCO), small = rows.filter(r => r.people < MINCO); if (!small.length) return big;
+  const o = { name: "Smaller PODs", teams: [...new Set(small.flatMap(r => r.teams || []))], people: 0, cap: 0, capOn: false, committed: 0, planned: 0, done: 0, blocked: 0 };
+  small.forEach(r => { o.people += r.people; if (r.capOn) { o.cap += r.cap || 0; o.capOn = true; } o.committed += r.committed; o.planned += r.planned; o.done += r.done; o.blocked += r.blocked; });
+  return o.people >= MINCO ? big.concat([o]) : big; }
 const xr1 = v => v == null || !isFinite(v) ? null : Math.round(v * 10) / 10;
 const xpc = v => v == null || !isFinite(v) ? null : { v: Math.round(v * 1000) / 1000, s: "pct" };
 const LVTXT = ["On track", "At risk", "Off track"];
@@ -103,17 +108,21 @@ function excelSheets() {
     const head = ["Story", "Title", "Points", "State", "Status"].concat(NM ? ["Assigned to"] : [], ["Added mid-sprint", "Approval"]);
     sheets.push({ name: "Stories", widths: [14, 60, 8, 18, 10].concat(NM ? [24] : [], [14, 12]), rows: [head].concat(live.map(s => [s.id, hideNames(s.title, T), xr1(s.points), s.state || "", stState(s) === "done" ? "Done" : "Open"]
       .concat(NM ? [s.assignee || ""] : [], [added.has(s.id) ? "Yes" : "", added.has(s.id) ? (appr(sp, s.id).status || "pending") : ""]))) });
+    { const PR = xFold(podStats(sp, T).map(r => ({ name: r.name, people: r.people.length, cap: r.cap, capOn: r.cap != null, committed: r.committed, planned: r.planned, done: r.done, blocked: r.blocked })), NM); if (PR.length) sheets.push({ name: "PODs", widths: [24, 10, 16, 16, 14, 12, 10], rows: [["POD", "People", "Capacity (points)", "Committed (points)", "Planned (points)", "Done (points)", "Blocked"]]
+      .concat(PR.map(r => [r.name, r.people, r.capOn ? xr1(r.cap) : null, xr1(r.committed), xr1(r.planned), xr1(r.done), r.blocked])) }); }
   }
   if (on("multiTeam")) {
     const R = allTeams().filter(x => !x.archived).map(teamStats);
-    sheets.push({ name: "All teams", widths: [22, 18, 10, 12, 10, 10, 10, 12, 12, 10, 10], rows: [["Team", "Sprint", "Day", "Status", "Done of planned", "Load", "Say/do", "Added (pts)", "Unapproved (pts)", "Open blockers", "People"]]
+    sheets.push({ name: "All teams", widths: [22, 18, 10, 12, 10, 10, 10, 12, 12, 10, 10, 14, 22], rows: [["Team", "Sprint", "Day", "Status", "Done of planned", "Load", "Say/do", "Added (pts)", "Unapproved (pts)", "Open blockers", "People", "Committed (pts)", "Of it, taken out or cancelled (pts)"]]
       .concat(R.map(x => [x.T.name, x.sp ? x.sp.name : "No sprint", x.sp && x.wd ? x.day + " of " + x.wd.length : "", x.sp ? (x.level >= 0 ? LVTXT[x.level] : x.status === "finished" ? "Finished" : "Not judged") : "",
-        xpc(x.planned ? x.done / x.planned : null), xpc(x.cap ? x.planned / x.cap : null), xpc(x.sayDo), xr1(x.sc && x.sc.aPts), xr1(x.sc && x.sc.unPts), x.blockers == null ? null : x.blockers, x.people])) });
+        xpc(x.planned ? x.done / x.planned : null), xpc(x.cap ? x.planned / x.cap : null), xpc(x.sayDo), xr1(x.sc && x.sc.aPts), xr1(x.sc && x.sc.unPts), x.blockers == null ? null : x.blockers, x.people, x.sp ? xr1(x.committed) : null, x.sp ? xr1(withTeam(x.T, () => takenOutPts(x.sp))) : null])) });
+    { const CP = xFold(combinedPods(R.filter(x => x.sp)), NM); if (CP.length) sheets.push({ name: "PODs across teams", widths: [24, 28, 10, 16, 16, 14, 12, 10], rows: [["POD", "Teams", "People", "Capacity (points)", "Committed (points)", "Planned (points)", "Done (points)", "Blocked"]]
+      .concat(CP.map(p => [p.name, (p.teams || []).join(", "), p.people, p.capOn ? xr1(p.cap) : null, xr1(p.committed), xr1(p.planned), xr1(p.done), p.blocked])) }); }
   }
   return sheets;
 }
 function downloadExcel() {
-  const T = activeT(), data = buildXlsx(excelSheets()), safe = String(T ? T.name : "headroom").replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "headroom";
+  const T = activeT(), data = buildXlsx(excelSheets()), safe = (tab === "lead" || combinedOn()) && liveTeams().length > 1 ? "all-teams" : String(T ? T.name : "headroom").replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "headroom";
   const u = URL.createObjectURL(new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), l = document.createElement("a");
   l.href = u; l.download = "headroom-" + safe + "-" + today() + ".xlsx"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
 }

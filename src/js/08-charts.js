@@ -19,11 +19,11 @@ function barChart(groups,labels,opts){const W=560,H=220,L=36,R=12,T=12,B=28;cons
   g+=`<text x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${esc(l)}</text>`;});
  g+="</svg>";g+=`<div class="legend">${groups.map(s=>`<span style="--c:${s.color}">${esc(s.name)}</span>`).join("")}</div>`;return g;}
 /* burndown and burn-up series by working day, from when stories joined and were done */
-function sprintSeries(sp){const days=workingDays(sp);if(!days.length)return null;const live=liveStories(sp),t=today(),c=committedPts(sp);
+function sprintSeries(sp){const days=workingDays(sp);if(!days.length)return null;const live=liveStories(sp),t=today(),c=committedPts(sp),gone=dayOneBase()?takenOut(sp):[];
  const lastIdx=days.filter(d=>d<=t).length-1;
  const scope=[],remaining=[],done=[],ideal=[];
  days.forEach((d,i)=>{ideal.push(days.length>1?c*(1-i/(days.length-1)):0);if(i>lastIdx){scope.push(null);remaining.push(null);done.push(null);return;}
-  const sc=sum(live.filter(s=>addedFrom(sp,s)<=d),s=>s.points);const dn=sum(live.filter(s=>stState(s)==="done"&&(doneDate(s)||"9")<=d),s=>s.points);
+  const sc=sum(live.filter(s=>addedFrom(sp,s)<=d),s=>s.points)+sum(gone.filter(x=>!x.date||d<x.date),x=>x.points);const dn=sum(live.filter(s=>stState(s)==="done"&&(doneDate(s)||"9")<=d),s=>s.points);
   scope.push(sc);done.push(dn);remaining.push(Math.max(0,sc-dn));});
  return {days,labels:days.map(d=>niceDate(d)),scope,remaining,done,ideal,todayIdx:lastIdx<days.length-1?lastIdx:null};}
 
