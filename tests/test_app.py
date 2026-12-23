@@ -800,9 +800,9 @@ async def main():
         check("planned leave can be added from Team and leave, overlapping dates are refused, and it can be removed", res == [True, True, 0], str(res))
         res = await PX.evaluate("""(()=>{tab='settings';render();document.querySelector('#calNew').value='Pune office';document.querySelector('#calCopy').checked=false;document.querySelector('[data-act=addCal]').click();
           const c=S.settings.calendars.find(c=>c.name==='Pune office');const sp=sprint(),m=S.team[2];const before=capHours(sp,m),d0=workingDays(sp).find(d=>!(sp.att[m.id]||{})[d]);
-          c.holidays=[{date:d0,name:'Local festival'}];m.cal=c.id;save();const after=capHours(sp,m);tab='team';render();
+          m.cal=c.id;save();const mid=capHours(sp,m);/* the empty calendar drops any default holiday in the sprint, so compare from here */c.holidays=[{date:d0,name:'Local festival'}];save();const after=capHours(sp,m);tab='team';render();
           const sel=!!document.querySelector('#cal-'+CSS.escape(m.id)),hol=[...document.querySelectorAll('#main td.hol')].some(td=>td.title==='Local festival');
-          tab='settings';render();document.querySelector('[data-act=delCal]').click();return [after<before,sel,hol,m.cal,S.settings.calendars.length];})()""")
+          tab='settings';render();document.querySelector('[data-act=delCal]').click();return [after<mid&&mid>=before,sel,hol,m.cal,S.settings.calendars.length];})()""")
         check("a person on another holiday calendar gets their own holidays, and deleting the calendar moves them back", res == [True, True, True, "", 0], str(res))
         xl = """(names)=>{S.settings.privacy.names=names;const u=buildXlsx(excelSheets());const t=new TextDecoder('latin1').decode(u);
           const nm=S.teams.flatMap(t=>t.team.map(m=>m.name));return [u[0]===0x50&&u[1]===0x4b,t.includes('xl/workbook.xml'),t.includes('name="Summary"'),nm.filter(n=>t.includes(n)).length];}"""
